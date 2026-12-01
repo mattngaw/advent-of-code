@@ -1,2 +1,6 @@
 _opam/
 **/_build/
+2026/inputs/
+.aoc-session
+.env
+

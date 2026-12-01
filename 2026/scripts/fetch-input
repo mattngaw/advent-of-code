@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+FORCE=0
+RAW_DAY=""
+
+for arg in "$@"; do
+  case "$arg" in
+    --force|-f)
+      FORCE=1
+      ;;
+    -h|--help)
+      echo "Usage: $0 <day (1-25)> [--force]"
+      exit 0
+      ;;
+    *)
+      if [ -z "$RAW_DAY" ]; then
+        RAW_DAY="$arg"
+      else
+        echo "Unexpected argument: $arg" >&2
+        exit 2
+      fi
+      ;;
+  esac
+done
+
+if [ -z "$RAW_DAY" ] || ! [[ "$RAW_DAY" =~ ^[0-9]+$ ]]; then
+  echo "Usage: $0 <day (1-25)> [--force]" >&2
+  exit 2
+fi
+
+DAY_NUM=$((10#$RAW_DAY))
+if [ "$DAY_NUM" -lt 1 ] || [ "$DAY_NUM" -gt 25 ]; then
+  echo "Day must be between 1 and 25, got: $DAY_NUM" >&2
+  exit 2
+fi
+
+DAY_PAD=$(printf "%02d" "$DAY_NUM")
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$ROOT/.." && pwd)"
+
+OUT_DIR="$ROOT/inputs/day${DAY_PAD}"
+OUT_FILE="$OUT_DIR/main.txt"
+
+if [ "$FORCE" -eq 0 ] && [ -s "$OUT_FILE" ]; then
+  echo "Input already cached: $OUT_FILE (use --force to re-download)"
+  exit 0
+fi
+
+SESSION="${AOC_SESSION:-}"
+if [ -z "$SESSION" ]; then
+  for candidate in "$ROOT/.aoc-session" "$REPO_ROOT/.aoc-session" "$HOME/.config/aoc/session"; do
+    if [ -r "$candidate" ]; then
+      SESSION="$(tr -d '[:space:]' < "$candidate")"
+      break
+    fi
+  done
+fi
+
+if [ -z "$SESSION" ]; then
+  cat >&2 <<'EOF'
+Missing Advent of Code session cookie.
+Provide it via one of:
+  - AOC_SESSION environment variable
+  - .aoc-session file in the repo root (gitignored)
+  - ~/.config/aoc/session
+EOF
+  exit 1
+fi
+
+mkdir -p "$OUT_DIR"
+TMP_FILE="$(mktemp "$OUT_DIR/.main.txt.XXXXXX")"
+trap 'rm -f "$TMP_FILE"' EXIT
+
+URL="https://adventofcode.com/2026/day/${DAY_NUM}/input"
+curl -fsS \
+  -A "github.com/mattngaw/advent-of-code (personal AoC input fetcher)" \
+  -b "session=${SESSION}" \
+  "$URL" \
+  -o "$TMP_FILE"
+
+mv "$TMP_FILE" "$OUT_FILE"
+echo "Saved: $OUT_FILE ($(wc -l < "$OUT_FILE" | tr -d ' ') lines)"
