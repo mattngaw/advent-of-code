@@ -2,8 +2,8 @@ let day = 1
 
 module IntMap = Map.Make (Int)
 
-let solve cmp (input : string) : string =
-  let f counts id =
+let solve (cmp : int -> int -> int) (input : string) : string =
+  let f (counts : int IntMap.t) (id : int) =
     IntMap.update id (fun c -> Some (Option.value ~default:0 c + 1)) counts
   in
   Input.lines input
