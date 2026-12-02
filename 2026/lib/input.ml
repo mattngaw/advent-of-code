@@ -3,7 +3,7 @@ let read_file (path : string) : string =
 
 let normalize_newlines (s : string) : string =
   let buf = Buffer.create (String.length s) in
-  String.iter (fun c -> if c <> '\r' then Buffer.add_char buf c) s ;
+  String.iter (fun c -> if c <> '\r' then Buffer.add_char buf c) s;
   Buffer.contents buf
 
 let strip_trailing_newline (s : string) : string =
@@ -36,7 +36,9 @@ let blocks (s : string) : string list =
     in
     loop 0 0 []
 
-let is_digit = function '0' .. '9' -> true | _ -> false
+let is_digit = function
+  | '0' .. '9' -> true
+  | _ -> false
 
 let ints (s : string) : int list =
   let len = String.length s in

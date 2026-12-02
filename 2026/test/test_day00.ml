@@ -9,6 +9,8 @@ let test_part2 () =
   Alcotest.(check string) "day00 part2" "2" (Day00.part2 example)
 
 let suite =
-  ( "day00"
-  , [ Alcotest.test_case "part1 example" `Quick test_part1
-    ; Alcotest.test_case "part2 example" `Quick test_part2 ] )
+  ( "day00",
+    [
+      Alcotest.test_case "part1 example" `Quick test_part1;
+      Alcotest.test_case "part2 example" `Quick test_part2;
+    ] )

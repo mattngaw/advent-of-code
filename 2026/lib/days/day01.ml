@@ -17,5 +17,4 @@ let solve (cmp : int -> int -> int) (input : string) : string =
   |> string_of_int
 
 let part1 : string -> string = solve (fun v1 v2 -> Int.compare v2 v1)
-
 let part2 : string -> string = solve (fun v1 v2 -> Int.compare v1 v2)
