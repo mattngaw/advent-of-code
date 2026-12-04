@@ -26,7 +26,9 @@ let part2 (input : string) : string =
   let f : int CharMap.t -> char -> int CharMap.t =
    fun m c -> CharMap.update c (fun i -> Some (Option.value ~default:0 i + 1)) m
   in
-  let m : int CharMap.t = String.trim input |> String.fold_left f CharMap.empty in
+  let m : int CharMap.t =
+    String.trim input |> String.fold_left f CharMap.empty
+  in
   let g : char * int -> char -> char * int =
    fun (i, d) j ->
     let c : int =

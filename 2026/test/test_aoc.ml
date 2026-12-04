@@ -36,5 +36,6 @@ let () =
       input_suite;
       Test_day00.suite;
       Test_day01.suite;
-      Test_day02.suite (* NEW_TEST_MARKER *);
+      Test_day02.suite;
+      Test_day03.suite (* NEW_TEST_MARKER *);
     ]
